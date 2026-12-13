@@ -1,5 +1,14 @@
 # manifold-eval
 
+> **Maintenance paused — 13 December 2026.** This project is inactive. The
+> published code and documentation remain available as historical reference,
+> provided as-is under the [existing MIT license](LICENSE). Forks and adaptations
+> are welcome under those terms. There is no timetable for upstream reviews,
+> merges, fixes, releases, compatibility updates, or security responses.
+> See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) for the
+> current contribution and security-support status. Technical documentation below
+> describes the published implementation, not an ongoing maintenance commitment.
+
 Requires macOS 26 or later for the ManifoldKit 0.79 release train.
 
 Independent **assurance** harness for the [ManifoldKit](https://github.com/ManifoldKit/ManifoldKit)
@@ -574,6 +583,10 @@ Sources/
 
 ## Roadmap
 
+This table preserves the historical delivery record and backlog. Remaining work
+is paused, with no delivery timetable. Workflow descriptions document checked-in
+configuration rather than a promise of continued upstream operation.
+
 | Phase | Deliverable | Status |
 |-------|-------------|--------|
 | **P1** | Collator + cross-runtime matrix | ✅ shipped |
@@ -587,7 +600,7 @@ Sources/
 What each automation is triggered by, and what it does and doesn't prove, is stated once in
 [docs/AUTOMATION-STATUS.md](docs/AUTOMATION-STATUS.md) — and guarded by a test against the workflow
 files, so it can't quietly drift out of date the way this table's earlier wording did.
-| **P6** | `perf-bench` — spec-driven local-inference perf harness spine (HTTP driver over Ollama/OpenAI-compatible lanes) | ✅ spine shipped; server-host MLX/llama lanes follow once ManifoldKit's `ServerBackendProvider` seam lands |
+| **P6** | `perf-bench` — spec-driven local-inference perf harness spine (HTTP driver over Ollama/OpenAI-compatible lanes) | ✅ spine shipped; server-host MLX/llama lanes remain paused backlog |
 
 Design and phasing live in ManifoldKit's `docs/plans/manifold-eval-repo-v2-override.md`.
 
