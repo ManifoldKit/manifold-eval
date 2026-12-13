@@ -105,17 +105,15 @@ public struct OllamaRawDriver: RawRunProducer, Sendable {
       throw DifferentialError.ollamaRequestFailed(reason: "\(error)")
     }
 
-    if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+    guard let http = response as? HTTPURLResponse else {
+      throw DifferentialError.ollamaRequestFailed(reason: "generation returned a non-HTTP response")
+    }
+    guard (200..<300).contains(http.statusCode) else {
       let body = String(data: data, encoding: .utf8) ?? "<non-utf8 body>"
       throw DifferentialError.ollamaHTTPStatus(code: http.statusCode, body: body)
     }
 
-    let decoded: GenerateResponse
-    do {
-      decoded = try JSONDecoder().decode(GenerateResponse.self, from: data)
-    } catch {
-      throw DifferentialError.ollamaDecodeFailed(reason: "\(error)")
-    }
+    let decoded = try Self.completedResponse(from: data)
 
     return RawRun(
       backend: "ollama",
@@ -147,6 +145,22 @@ public struct OllamaRawDriver: RawRunProducer, Sendable {
     } catch {
       throw DifferentialError.ollamaDecodeFailed(reason: "version: \(error)")
     }
+  }
+
+  /// Non-streaming responses must carry Ollama's completion marker before
+  /// their text can become a measured run. Partial output is not a score.
+  static func completedResponse(from data: Data) throws -> GenerateResponse {
+    let decoded: GenerateResponse
+    do {
+      decoded = try JSONDecoder().decode(GenerateResponse.self, from: data)
+    } catch {
+      throw DifferentialError.ollamaDecodeFailed(reason: "\(error)")
+    }
+    guard decoded.done else {
+      throw DifferentialError.ollamaRequestFailed(
+        reason: "generation did not finish (done=false); no regression score was measured")
+    }
+    return decoded
   }
 
   // MARK: - Wire building (pure, unit-testable without a live Ollama)
@@ -199,5 +213,6 @@ public struct OllamaRawDriver: RawRunProducer, Sendable {
 
   struct GenerateResponse: Decodable {
     let response: String
+    let done: Bool
   }
 }

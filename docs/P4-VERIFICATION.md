@@ -5,6 +5,13 @@
 > today, see the [README](../README.md#regress); for the concepts it rests on, see
 > [CONCEPTS.md](CONCEPTS.md).
 
+> **Current live-test behavior (2026-12-13):** Mutable tags no longer have to reproduce the score
+> split recorded below. `testConfiguredPairVerdictMatchesMeasuredScores` requires two completed,
+> nonempty outputs, scores both independently, and checks that the gate returns the exact branch
+> and signed delta those scores imply. A `.stable` result is valid gate behavior and is reported as
+> “live moved branch not exercised”; deterministic tests retain the `.moved` branch coverage. The
+> tables and test result below remain the historical 2026-06-30 record.
+
 **Date:** 2026-06-30  
 **Branch:** `feat/p4-replay-gate-draft` (draft PR #8 — do not merge without human sign-off)  
 **Ran on:** Apple Silicon, macOS 26, Ollama 0.30.x, localhost:11434
@@ -69,9 +76,9 @@ impossible (delta is always 0.0 or ±1.0, far outside the 0.05 threshold).
 - `threshold` = 0.05
 - **Verdict: `.stable`** ✓
 
-`gemma3-4b:latest` is byte-identical at `temperature=0` — confirmed across three
-consecutive runs before writing this test. The stable pair exploits this property:
-using the same deterministic model for both legs guarantees identical scores.
+`gemma3-4b:latest` was byte-identical at `temperature=0` across the three
+consecutive runs recorded on 2026-06-30. The stable-pair test re-measures that
+control; it does not assume every future model revision will retain the observation.
 
 **Test result (2026-06-30):** `testStablePairProducesNoFalsePositive` **PASSED** (6.03 s)
 
@@ -167,12 +174,21 @@ Reproduce: `ollama pull qwen2.5:0.5b-instruct-q8_0 qwen2.5:0.5b-instruct-q4_K_M`
 
 ---
 
-## How to reproduce (original proxy run)
+## How to rerun the proxy with current installed tags
 
 ```bash
-# Requires Ollama at localhost:11434 with llama3.1-8b:latest and gemma3-4b:latest pulled.
+# The names below are the exact installed tags for this rerun. The historical
+# aliases in the tables above remain part of the original evidence record.
 cd /path/to/manifold-eval  # or the p4-verify worktree
-RUN_OLLAMA_LIVE=1 swift test --filter RegressionGateLiveTests
+RUN_OLLAMA_LIVE=1 \
+  REGRESSION_GATE_BASELINE_MODEL=llama3.1:8b \
+  REGRESSION_GATE_REDRIVEN_MODEL=gemma3:4b \
+  REGRESSION_GATE_STABLE_MODEL=gemma3:4b \
+  swift test --filter RegressionGateLiveTests
 ```
 
-Expected output: both tests PASS in ~16 seconds total.
+The preflight prints the exact model name, digest, and quantization before inference. The
+configured pair independently earns its current scores: the test checks the exact gate verdict
+those scores imply rather than requiring the historical negative delta merely because the model
+names differ. A stable verdict explicitly leaves live movement coverage unexercised. The dated
+tables above record the original observation and do not guarantee it for current weights.
