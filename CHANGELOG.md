@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.1.9](https://github.com/ManifoldKit/manifold-eval/compare/v0.1.8...v0.1.9) (2026-12-13)
+
+
+### Highlights
+
+#### Reject incomplete Ollama captures before scoring
+
+Raw Ollama captures require a successful HTTP response and an explicit terminal completion marker. Non-HTTP data, bad status codes, malformed responses and unfinished generations now fail visibly before they can become a measured run. [#80](https://github.com/ManifoldKit/manifold-eval/pull/80)
+
+#### Check live verdicts against measured scores
+
+The live regression-test proxy independently scores both nonempty outputs instead of assuming that different mutable model tags must produce different scores. Equal scores report a stable result and explicitly leave live movement coverage unexercised; the same-model control remains strict. Exact-tag preflight records model identity and distinguishes absent models from failed HTTP or JSON responses.
+
+### Dependencies
+
+Pin ManifoldKit exactly to 0.80.2 for this baseline, advancing the 0.80.0 pin in the previous eval release.
+
 ## [0.1.8](https://github.com/ManifoldKit/manifold-eval/compare/v0.1.7...v0.1.8) (2026-11-14)
 
 ### Highlights
