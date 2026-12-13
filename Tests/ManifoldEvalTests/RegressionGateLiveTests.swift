@@ -82,7 +82,7 @@ final class RegressionGateLiveTests: XCTestCase {
 
     let byName = Dictionary(uniqueKeysWithValues: evidence.map { ($0.name, $0) })
     for item in roles {
-      guard let model = byName[item.model] else { continue }
+      let model = try XCTUnwrap(byName[item.model], "preflight must return every requested model")
       print(
         "[regression-gate model] role=\(item.role) name=\(model.name) "
           + "digest=\(model.digest) quant=\(model.quantizationLevel ?? "<unreported>")")

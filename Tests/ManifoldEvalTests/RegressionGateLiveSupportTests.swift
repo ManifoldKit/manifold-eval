@@ -88,6 +88,18 @@ final class RegressionGateLiveSupportTests: XCTestCase {
     }
   }
 
+  func testPreflightRejectsNonHTTPResponse() throws {
+    let url = try XCTUnwrap(URL(string: "http://localhost:11434/api/tags"))
+    let nonHTTP = URLResponse(
+      url: url, mimeType: "application/json", expectedContentLength: 0, textEncodingName: nil)
+    XCTAssertThrowsError(
+      try OllamaModelPreflight.evaluate(
+        requiredModels: ["llama3.1:8b"], data: fixtureData(), response: nonHTTP)
+    ) { error in
+      XCTAssertEqual(error as? OllamaModelPreflightError, .nonHTTPResponse)
+    }
+  }
+
   func testPreflightRejectsNonSuccessHTTPBeforeDecoding() throws {
     XCTAssertThrowsError(
       try OllamaModelPreflight.evaluate(
