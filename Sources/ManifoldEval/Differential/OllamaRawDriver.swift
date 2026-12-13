@@ -105,7 +105,10 @@ public struct OllamaRawDriver: RawRunProducer, Sendable {
       throw DifferentialError.ollamaRequestFailed(reason: "\(error)")
     }
 
-    if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+    guard let http = response as? HTTPURLResponse else {
+      throw DifferentialError.ollamaRequestFailed(reason: "generation returned a non-HTTP response")
+    }
+    guard (200..<300).contains(http.statusCode) else {
       let body = String(data: data, encoding: .utf8) ?? "<non-utf8 body>"
       throw DifferentialError.ollamaHTTPStatus(code: http.statusCode, body: body)
     }

@@ -552,9 +552,9 @@ above. These three `REGRESSION_GATE_*` variables are deliberately separate from 
 cross-quant lane's `REGRESS_*` variables. Before inference, the proxy lane requires exact tag
 matches and prints each selected model's name, digest, and reported quantization. A missing tag is
 reported as an unmeasured skip with pull/override guidance; HTTP and JSON failures remain test
-failures rather than being converted into model scores. The raw Ollama driver requires an explicit
-`done: true` completion marker before producing a measured run; missing, malformed or false markers
-fail visibly. The configured-pair test does not infer
+failures rather than being converted into model scores. The raw Ollama driver requires a successful HTTP response and an explicit
+`done: true` completion marker before producing a measured run; non-HTTP responses, bad status codes,
+and missing, malformed or false completion markers fail visibly. The configured-pair test does not infer
 movement merely because the model names differ: it requires two completed nonempty outputs,
 independently scores both, and asserts that the gate returns the exact measured branch and signed
 delta. When current tags receive equal scores, the run reports `.stable` and explicitly says the
