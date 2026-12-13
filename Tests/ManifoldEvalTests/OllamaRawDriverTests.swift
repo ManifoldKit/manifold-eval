@@ -26,6 +26,45 @@ final class OllamaRawDriverTests: XCTestCase {
     return object
   }
 
+  // MARK: - Only terminal responses become measurements
+
+  func testCompletedResponsePreservesMeasuredText() throws {
+    let response = try OllamaRawDriver.completedResponse(
+      from: Data(#"{"response":"4", "done":true}"#.utf8))
+    XCTAssertEqual(response.response, "4")
+  }
+
+  func testIncompleteResponseCannotBecomeAMeasurement() {
+    // Removing the production completion guard makes this assertion fail.
+    XCTAssertThrowsError(
+      try OllamaRawDriver.completedResponse(
+        from: Data(#"{"response":"4", "done":false}"#.utf8))
+    ) { error in
+      XCTAssertEqual(
+        error as? DifferentialError,
+        .ollamaRequestFailed(
+          reason: "generation did not finish (done=false); no regression score was measured"))
+    }
+  }
+
+  func testMissingOrMalformedCompletionMarkerCannotBecomeAMeasurement() {
+    for body in [#"{"response":"4"}"#, #"{"response":"4", "done":"true"}"#, "not JSON"] {
+      XCTAssertThrowsError(try OllamaRawDriver.completedResponse(from: Data(body.utf8))) { error in
+        guard case DifferentialError.ollamaDecodeFailed = error else {
+          return XCTFail("expected a decode failure, got \(error)")
+        }
+      }
+    }
+  }
+
+  func testTerminalEmptyTextIsNotInventedOrReplaced() throws {
+    // Empty measured model output remains distinct from an incomplete response;
+    // stricter live controls separately require nonempty output before scoring.
+    let response = try OllamaRawDriver.completedResponse(
+      from: Data(#"{"response":"", "done":true}"#.utf8))
+    XCTAssertEqual(response.response, "")
+  }
+
   // MARK: - topK: always explicit, never omitted
 
   func testTopKIsPresentInWireJSONWhenZero() throws {
